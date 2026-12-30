@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="ru" data-theme="dark" data-view="home">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101214">
+  <!-- share-preview:start -->
+  <title>Музыка в движении — Филипп Асанов</title>
+  <link rel="canonical" href="https://filipp.github.io/projects/music-motion/">
+  <link rel="icon" type="image/x-icon" href="/favicon.ico?v=20261223b">
+  <meta name="description" content="Собрал цветочные композиции в 3D и анимировал их для концертных экранов.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:site_name" content="Портфолио Филиппа Асанова">
+  <meta property="og:url" content="https://filipp.github.io/projects/music-motion/">
+  <meta property="og:title" content="Музыка в движении — Филипп Асанов">
+  <meta property="og:description" content="Собрал цветочные композиции в 3D и анимировал их для концертных экранов.">
+  <meta property="og:image" content="https://filipp.github.io/assets/media/music-motion-image-02.webp">
+  <meta property="og:image:type" content="image/webp">
+  <meta property="og:image:alt" content="Музыка в движении">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Музыка в движении — Филипп Асанов">
+  <meta name="twitter:description" content="Собрал цветочные композиции в 3D и анимировал их для концертных экранов.">
+  <meta name="twitter:image" content="https://filipp.github.io/assets/media/music-motion-image-02.webp">
+  <meta name="twitter:image:alt" content="Музыка в движении">
+  <!-- share-preview:end -->
+  <script>(()=>{
+const LANGUAGE_KEY = 'portfolio-language';
+const THEME_KEY = 'portfolio-theme';
+// Product locale grouping requested by the owner, kept explicit and easy to update.
+const RUSSIAN_COUNTRIES = new Set(['AM', 'AZ', 'BY', 'KZ', 'KG', 'MD', 'RU', 'TJ', 'TM', 'UZ']);
+const validLanguage = value => value === 'ru' || value === 'en' ? value : null;
+const validTheme = value => value === 'light' || value === 'dark' ? value : null;
+function stored(key, storage) {
+  try { return (storage ?? globalThis.localStorage)?.getItem(key); } catch { return null; }
+}
+function remember(key, value) {
+  try { localStorage.setItem(key, value); } catch { /* Choices still work for this visit. */ }
+}
+function countryLanguage(country) {
+  const code = String(country || '').trim().toUpperCase();
+  return /^[A-Z]{2}$/.test(code) && !['XX', 'T1'].includes(code) ? (RUSSIAN_COUNTRIES.has(code) ? 'ru' : 'en') : null;
+}
+function browserLanguage(language) { return /^ru(?:-|$)/i.test(language || '') ? 'ru' : 'en'; }
+function countryFromTrace(trace) { return /^loc=([A-Z]{2})\r?$/m.exec(trace)?.[1] || null; }
+function resolveLanguage({url, saved, country, browser}) {
+  return validLanguage(url) || validLanguage(saved) || countryLanguage(country) || browserLanguage(browser);
+}
+async function detectLanguage({search = location.search, storage, browser = navigator.language, fetcher = fetch, timeout = 1200} = {}) {
+  const url = validLanguage(new URLSearchParams(search).get('lang'));
+  const saved = validLanguage(stored(LANGUAGE_KEY, storage));
+  if (url || saved) return url || saved;
+  if (location.hostname.endsWith(".github.io")) return browserLanguage(browser);
+  const controller = new AbortController();
+  let timer;
+  try {
+    const country = await Promise.race([
+      (async () => {
+        const response = await fetcher('/cdn-cgi/trace', {signal: controller.signal, credentials: 'omit', cache: 'no-store'});
+        if (!response.ok) return null;
+        // Read only the country code; do not log or retain other trace fields.
+        return countryFromTrace(await response.text());
+      })(),
+      new Promise(resolve => { timer = setTimeout(() => {controller.abort(); resolve(null);}, timeout); })
+    ]);
+    return resolveLanguage({country, browser});
+  } catch { return browserLanguage(browser); }
+  finally { clearTimeout(timer); }
+}
+
+const html=document.documentElement;
+const fromURL=validLanguage(new URLSearchParams(location.search).get('lang'));
+if(fromURL)remember(LANGUAGE_KEY,fromURL);
+const scheme=matchMedia('(prefers-color-scheme: dark)');
+html.lang=fromURL||validLanguage(stored(LANGUAGE_KEY))||browserLanguage(navigator.language);
+html.dataset.theme=validTheme(stored(THEME_KEY))||(scheme.matches?'dark':'light');
+window.portfolioPrefs={
+  stored,remember,validTheme,validLanguage,LANGUAGE_KEY,THEME_KEY,scheme,
+  initial:detectLanguage()
+};
+
+})();</script>
+  <link rel="icon" href="/icon.svg?v=20261223b">
+  <script defer src="/works.js"></script>
+  <script defer src="/motion.js"></script>
+  <script defer src="/sound.js"></script>
+  <script defer src="/app.js"></script>
+  <script defer src="/logo-data.js"></script>
+  <script defer src="/logo.js"></script>
+  <script defer src="/field.js"></script>
+  <script defer src="/home.js"></script>
+  <script defer src="/content.js"></script>
+  <script defer src="/pages.js"></script>
+</head>
+<body>
+<!-- cg:start -->
+<style>
+#cgLoader{
+  --base:#101214;--fg:#DFE1E8;--sub:#DFE1E8;--tick:#667085;--beam:#33B3AE;--mesh:#dfe1e81a;
+  position:fixed;inset:0;display:grid;place-items:center;z-index:2147483640;
+  background:var(--base);color:var(--fg);pointer-events:none;overflow:hidden;
+  font:500 13px/1.1 'SFMono-Regular',Consolas,'Liberation Mono',monospace;letter-spacing:0;
+  opacity:1;transition:opacity .24s ease-out;
+}
+#cgLoader.light{--base:#DFE1E8;--fg:#3D3D3D;--sub:#3D3D3D;--beam:#33B3AE;--tick:#66708599;--mesh:#66708520}
+#cgLoader::before{content:"";position:absolute;inset:0;background:linear-gradient(var(--mesh) 1px,transparent 1px) center,linear-gradient(90deg,var(--mesh) 1px,transparent 1px) center;background-size:clamp(54px,7vw,145px) clamp(54px,7vw,145px);mask-image:radial-gradient(ellipse,#000 17%,transparent 76%)}
+#cgLoader .unit{position:relative;width:min(72vw,70vh,540px);width:min(72vw,70svh,540px);transition:transform .28s cubic-bezier(.36,0,.38,1)}
+#cgLoader canvas{display:block;width:150%;height:auto;margin:-8% -25% -2%}
+#cgLoader .bar{position:relative;background:var(--tick);height:2px;isolation:isolate}
+#cgLoader .bar::before{content:"";position:absolute;left:0;right:0;bottom:6px;height:5px;background:repeating-linear-gradient(to right,var(--tick) 0 1px,transparent 1px 2%);border-right:1px solid var(--tick)}
+#cgLoader .bar i{position:absolute;inset:0 auto 0 0;width:var(--pct,0%);background:linear-gradient(90deg,var(--fg) 0%,var(--beam) 88%)}
+#cgLoader .bar i::after{content:"";position:absolute;right:-1px;bottom:-2px;height:17px;width:2px;background:var(--beam);box-shadow:0 0 11px var(--beam)}
+#cgLoader .data{display:flex;align-items:baseline;justify-content:space-between;margin-top:12px}
+#cgLoader .data span{color:var(--sub);font-size:clamp(10px,1vw,13px);letter-spacing:.065em;text-transform:uppercase}
+#cgLoader .data b{font-weight:500;letter-spacing:-.06em;font-size:clamp(20px,2.1vw,32px);font-variant-numeric:tabular-nums}
+#cgLoader.done{opacity:0}
+#cgLoader.done .unit{transform:translateY(-8px) scale(1.035)}
+html:has(#cgLoader:not(.done)) :is(#name span:first-child,#heroType p,.workNote)::after,
+html:has(#cgLoader:not(.done)) .workNote::before,html:has(#cgLoader:not(.done)) .workNote path{animation-play-state:paused}
+@media (prefers-reduced-motion:reduce){#cgLoader,#cgLoader .unit{transition:none}}
+</style>
+<noscript><style>#cgLoader{display:none}</style></noscript>
+<div id="cgLoader" role="progressbar" aria-label="Загрузка портфолио" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="unit" aria-hidden="true">
+    <canvas width="1920" height="620"></canvas>
+    <div class="bar"><i></i></div>
+    <div class="data"><span>CG ARTIST &nbsp;/&nbsp; Загрузка</span><b>0%</b></div>
+  </div>
+</div>
+<script>
+(()=>{
+  const el=document.getElementById('cgLoader');
+  // Never cover the document indefinitely, even if a script or a font failed.
+  const failSafe=setTimeout(()=>finish(true),12000);
+  const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const en=document.documentElement.lang==='en';
+  const label=el.querySelector('span'),number=el.querySelector('b');
+  if(en)el.setAttribute('aria-label','Loading portfolio');
+  try{el.classList.toggle('light',document.documentElement.dataset.theme==='light')}catch{}
+  const canvas=el.querySelector('canvas'),ctx=canvas.getContext('2d');
+  const mask=document.createElement('canvas');
+  mask.width=1280;mask.height=248;
+  const pen=mask.getContext('2d');
+  const ink=getComputedStyle(el).getPropertyValue('--fg').trim();
+  const dots=[],mouse={x:-400,y:-400};
+  let target=2,value=0,ended=false,ready=false,hurry=false,prev=-1,frame=0,last=performance.now();
+  function finish(now){
+    if(ended)return;
+    ended=true;
+    clearTimeout(failSafe);cancelAnimationFrame(frame);
+    removeEventListener('pointermove',point);
+    removeEventListener('keydown',skip);
+    removeEventListener('wheel',skip);
+    removeEventListener('pointerdown',skip);
+    document.removeEventListener('load',asset,true);
+    delete window.cgBoot;
+    el.classList.add('done');
+    if(now||still)el.remove();
+    else setTimeout(()=>el.remove(),280);
+  }
+  function skip(){hurry=true;if(ready)finish(true)}
+  function point(e){
+    const r=canvas.getBoundingClientRect();
+    mouse.x=(e.clientX-r.left)*1920/r.width;
+    mouse.y=(e.clientY-r.top)*620/r.height;
+  }
+  function geometry(){
+    // Sample the identical vector outlines used for the 3D wordmark in the header.
+    const curves={"Iris_01":["M160.119 45.5673V44.8756H140.757C147.09 48.5314 152.592 53.4692 156.908 59.3349L160.119 45.5673Z","#7C72FF"],"Iris_02":["M143.201 118.096L156.376 61.6128C151.476 54.5194 144.823 48.7308 137.043 44.8756H91.9382C81.2836 50.1548 72.7412 59.0595 67.9225 69.9783C78.3514 72.1219 86.6548 80.095 89.281 90.3455C89.8744 90.3288 90.4687 90.3204 91.0664 90.3204C112.777 90.3204 131.916 101.341 143.201 118.096Z","#7C72FF"],"Iris_03":["M122.29 207.742L120.354 216.044H91.0677C101.476 216.044 111.292 213.512 119.935 209.029C120.73 208.616 121.515 208.187 122.29 207.742Z","#7C72FF"],"Iris_04":["M122.842 205.378C120.617 206.737 118.298 207.958 115.897 209.028C108.311 212.41 99.9095 214.29 91.0688 214.29C82.2288 214.29 73.8269 212.41 66.2407 209.028C52.4718 202.89 41.3918 191.804 35.2575 178.026C31.879 170.436 30 162.029 30 153.182C30 144.337 31.879 135.93 35.2575 128.34C37.1223 124.15 39.4459 120.209 42.1616 116.58C47.2352 121.879 54.3758 125.177 62.2871 125.177C66.1061 125.177 69.7462 124.408 73.0612 123.016C82.6969 135.303 97.6728 143.196 114.492 143.196C123.23 143.196 131.47 141.065 138.723 137.295L122.842 205.378Z","#7C72FF"],"Iris_05":["M142.65 120.458L139.254 135.018C131.925 139.111 123.481 141.443 114.491 141.443C98.3835 141.443 84.0236 133.954 74.6998 122.265C83.8615 117.697 90.1546 108.23 90.1546 97.2932C90.1546 95.5151 89.9874 93.7771 89.6706 92.0919C90.1345 92.0818 90.6018 92.0768 91.0682 92.0768C112.764 92.0768 131.817 103.397 142.65 120.458Z","#7C72FF"],"Iris_06":["M87.4885 90.4198C84.8974 80.8794 77.0379 73.5077 67.2284 71.6283C64.8922 77.4712 63.6084 83.8493 63.6084 90.5277C63.6084 92.5358 63.7245 94.5155 63.9502 96.4617C71.1444 93.0117 79.0966 90.8932 87.4885 90.4198Z","#7C72FF"],"Iris_07":["M62.5558 99.1313C63.9174 107.423 67.2157 115.062 71.9674 121.57C68.9734 122.765 65.7078 123.424 62.2883 123.424C54.7799 123.424 48.0112 120.252 43.2468 115.176C48.4868 108.583 55.0591 103.099 62.5558 99.1313Z","#7C72FF"],"Iris_08":["M42.0709 113.834C47.5582 107.005 54.4406 101.345 62.2875 97.2902C62.0025 95.0764 61.8571 92.819 61.8571 90.5274C61.8571 83.7612 63.1318 77.2927 65.4546 71.3512C64.4173 71.2249 63.3599 71.1605 62.2875 71.1605C47.865 71.1605 36.1723 82.8604 36.1723 97.2919C36.1723 103.569 38.3848 109.33 42.0709 113.834Z","#7C72FF"],"Iris_09":["M73.609 120.846C82.3611 116.626 88.4018 107.665 88.4018 97.2923C88.4018 95.5342 88.2279 93.8172 87.8969 92.157C79.4265 92.5902 71.4115 94.7514 64.1965 98.2934C65.4753 106.655 68.787 114.346 73.609 120.846Z","#7C72FF"],"Rose_01":["M1094.93 216.045H1117.03V162.255H1106.94L1094.93 216.045Z","#F778BA"],"Rose_02":["M1108.03 157.376H1117.03V117.024L1108.03 157.376Z","#F778BA"],"Rose_03":["M1132.5 47.752V88.1926H1175.97V44.9167H1133.13L1132.5 47.752Z","#F778BA"],"Rose_04":["M1191.43 103.588V146.863H1234.9V103.588H1191.43Z","#F778BA"],"Rose_05":["M1180.87 162.255H1234.9V216.045H1180.87V162.255Z","#F778BA"],"Rose_06":["M1175.97 216.045V162.255H1121.94V216.045H1175.97Z","#F778BA"],"Rose_07":["M1175.97 157.376H1121.94V103.588H1175.97V157.376Z","#F778BA"],"Rose_08":["M1201.63 78.1579H1250V30H1201.63V78.1579Z","#F778BA"],"Type_01_A":["M146.905 216.003L186.754 44.8756H260.094L299.942 216.003H263.516L254.96 176.888H191.887L183.331 216.003H146.905ZM197.021 150.73H249.826L232.713 72.9894H214.134L197.021 150.73Z","#DFE1E8"],"Type_02_S":["M318.105 216.003V185.689H412.958V146.085L315.66 138.018V70.3002L341.085 44.8756H445.228V75.1896H350.375V112.349L447.673 120.416V190.578L422.248 216.003H318.105Z","#DFE1E8"],"Type_03_A":["M461.8 216.003L501.648 44.8756H574.988L614.837 216.003H578.411L569.855 176.888H506.782L498.226 216.003H461.8ZM511.916 150.73H564.721L547.608 72.9894H529.029L511.916 150.73Z","#DFE1E8"],"Type_04_N":["M631.044 216.003V44.8756H667.47L739.099 165.887V44.8756H771.857V216.003H735.432L663.803 94.9914V216.003H631.044Z","#DFE1E8"],"Type_05_O":["M796.716 189.6V71.2781L823.119 44.8756H912.105L938.507 71.2781V189.6L912.105 216.003H823.119L796.716 189.6ZM832.409 75.1896V185.689H902.815V75.1896H832.409Z","#DFE1E8"],"Type_06_V":["M992.493 216.003L952.645 44.8756H989.804L1019.87 184.711H1038.45L1068.52 44.8756H1105.68L1065.83 216.003H992.493Z","#DFE1E8"]};
+    for(const [name,[d,col]] of Object.entries(curves)){
+      pen.fillStyle=name.startsWith('Type')?ink:col;
+      pen.fill(new Path2D(d),'evenodd');
+    }
+    const pixels=pen.getImageData(0,0,1280,248).data;
+    const stride=innerWidth<600?11:8;
+    for(let y=3;y<248;y+=stride)for(let x=3;x<1280;x+=stride){
+      const o=(1280*y+x)*4;
+      if(pixels[o+3]<120)continue;
+      dots.push({x,y,phase:Math.random()*6.28,spread:Math.random()-.5,size:2.5+Math.random()*4.1,
+        color:'rgb('+pixels[o]+','+pixels[o+1]+','+pixels[o+2]+')'});
+    }
+    dots.sort((a,b)=>a.color.localeCompare(b.color));
+  }
+  function draw(p,t){
+    if(!ctx)return;
+    ctx.clearRect(0,0,1920,620);
+    const edge=still?1280:Math.min(1280,p*1600-260);
+    if(edge>0){
+      ctx.save();ctx.beginPath();ctx.rect(320,186,edge,248);ctx.clip();
+      ctx.drawImage(mask,320,186);ctx.restore();
+    }
+    if(still||p>=1)return;
+    const time=t/670;
+    let color;
+    for(const d of dots){
+      if(d.x<edge)continue;
+      const k=Math.min(1,(d.x-edge)/320);
+      const f=k*k*(3-2*k);
+      const u=d.x*.0065-time*2;
+      const wave=86*Math.sin(u)+52*Math.sin(1.8*u+time);
+      let x=320+d.x+f*((d.x-640)*.31+45*Math.cos(d.phase+time));
+      let y=186+d.y+f*((124-d.y)*.86+wave+d.spread*(90+110*Math.cos(u))+33*Math.sin(time*2+d.phase));
+      const dx=x-mouse.x,dy=y-mouse.y,r2=dx*dx+dy*dy;
+      if(r2<44000){
+        const force=(1-r2/44000)**2*2.7*f;
+        x+=dx*force;y+=dy*force;
+      }
+      if(color!==d.color)ctx.fillStyle=color=d.color;
+      const w=d.size+(1-f)*2;
+      ctx.fillRect(x-w*.5,y-w*.5,w,w);
+    }
+  }
+  function tick(now){
+    if(ended)return;
+    // Interpolate completed work only. A stalled request keeps its last value.
+    const dt=Math.max(0,now-last);last=now;
+    value=still||hurry?target:Math.min(target,value+dt*.136);
+    const rounded=Math.floor(value);
+    if(rounded!==prev){
+      prev=rounded;
+      number.textContent=rounded+'%';
+      el.setAttribute('aria-valuenow',rounded);
+      const status=rounded===100?(en?'Ready':'Готово'):rounded<80?(en?'Loading':'Загрузка'):(en?'First frame':'Первый кадр');
+      label.textContent='CG ARTIST  /  '+status;
+    }
+    el.style.setProperty('--pct',value+'%');
+    draw(value/100,now);
+    if(value>=100){finish(false);return}
+    frame=requestAnimationFrame(tick);
+  }
+  function advance(n){target=Math.max(target,n)}
+  let seen=0;
+  function asset(e){
+    if(e.target.matches?.('script[defer],link[rel=stylesheet]'))advance(76*(++seen)/13);
+  }
+  window.cgBoot={bytes:(n,total)=>advance(76*n/total)};
+  document.addEventListener('load',asset,true);
+  addEventListener('wheel',skip,{passive:true});
+  addEventListener('pointerdown',skip,{passive:true});
+  addEventListener('keydown',skip);
+  if(!still)addEventListener('pointermove',point,{passive:true});
+  document.addEventListener('DOMContentLoaded',async()=>{
+    if(ended)return;
+    advance(80);
+    const hero=document.querySelector('.coverArt img')||document.getElementById('montage');
+    const tasks=[window.portfolioPrefs.initial,document.fonts?.load('450 1em Unbounded','Асанов Asanov')];
+    if(hero?.poster||hero?.currentSrc){
+      const image=new Image();
+      image.src=hero.poster||hero.currentSrc;
+      tasks.push(image.decode?.());
+    }
+    let complete=0;
+    const waits=tasks.map(task=>Promise.resolve(task).catch(()=>{}).then(()=>advance(80+18*(++complete)/tasks.length)));
+    await Promise.race([Promise.all(waits),new Promise(resolve=>setTimeout(resolve,2400))]);
+    ready=true;advance(100);
+    if(hurry||still)finish(true);
+  },{once:true});
+  try{geometry();tick(performance.now())}catch{finish(true)}
+})();
+</script>
+<!-- cg:end -->
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/pages.css">
+  <svg class="defs" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="back" viewBox="0 0 24 24"><path d="M21 12H3m8-8-8 8 8 8"/></symbol>
+    <symbol id="forward" viewBox="0 0 24 24"><path d="M3 12h18m-8-8 8 8-8 8"/></symbol>
+    <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.25"/><path d="M12 1v3m0 16v3M1 12h3m16 0h3M4.2 4.2l2.2 2.2m11.2 11.2 2.2 2.2m-15.6 0 2.2-2.2M17.6 6.4l2.2-2.2"/></symbol>
+    <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14.5A9.6 9.6 0 0 1 9.5 3 9.4 9.4 0 1 0 21 14.5Z"/></symbol>
+    <symbol id="squares" viewBox="0 0 24 24"><path d="M2 2h7.5v7.5H2zm12.5 0H22v7.5h-7.5zM2 14.5h7.5V22H2zm12.5 0H22V22h-7.5z"/></symbol>
+    <symbol id="cross" viewBox="0 0 24 24"><path d="m4 4 16 16M4 20 20 4"/></symbol>
+    <symbol id="search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="play" viewBox="0 0 24 24"><path d="M6 3.5 20 12 6 20.5Z" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="pause" viewBox="0 0 24 24"><path d="M8 5v14m8-14v14" stroke-width="3"/></symbol>
+    <clipPath id="pulse" clipPathUnits="objectBoundingBox"><path id="dots"/></clipPath>
+    <symbol id="documentIcon" viewBox="0 0 24 24"><path d="M5 3h9l5 5v13H5zM14 3v6h5M9 13h6m-6 4h5"/></symbol>
+    <symbol id="linkedinIcon" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="4" fill="currentColor" stroke="none"/><g fill="var(--social-bg)" stroke="none"><circle cx="7" cy="7" r="1.45"/><path d="M5.7 10h2.6v8.4H5.7zm4.4 0h2.55v1.18a3.1 3.1 0 0 1 2.82-1.42c2.64 0 3.15 1.65 3.15 4v4.64H16v-4.1c0-1.12-.06-2.22-1.55-2.22-1.5 0-1.72 1.17-1.72 2.14v4.18H10.1z"/></g></symbol>
+    <symbol id="gridIcon" viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></symbol>
+    <symbol id="send" viewBox="0 0 24 24"><path d="m3 10 18-7-5 18-5-7-8-4ZM11 14 21 3"/></symbol>
+    <symbol id="out" viewBox="0 0 24 24"><path d="M5 19 19 5M5 5h14v14"/></symbol>
+  </svg>
+  <header id="mast">
+     <div class="topbar">
+      <div id="brand" class="brand" role="img" aria-label="ASANOV · CG Artist">
+        <span id="brandSlot"><canvas id="brandModel" aria-hidden="true">ASANOV</canvas></span>
+        <span class="role">CG ARTIST</span>
+      </div>
+      <div class="navSpace">
+        <nav id="homeNav" aria-label="Навигация">
+          <button type="button" id="workNav" class="toWork" data-en="Work">Портфолио</button>
+          <a id="aboutOpen" href="#about" data-section="about" data-en="About me">Обо мне</a>
+          <a id="resumeOpen" href="#resume" data-section="resume" data-en="Résumé">Резюме</a>
+        </nav>
+      </div>
+      <div class="utilities">
+        <div id="lang" role="group" aria-label="Язык">
+          <button type="button" data-locale="ru" lang="ru" aria-label="Русский">RU</button>
+          <em aria-hidden="true">/</em>
+          <button type="button" data-locale="en" lang="en" aria-label="English">EN</button>
+        </div>
+        <button id="sound" type="button" aria-pressed="true" aria-label="Звуковые эффекты" hidden>
+          <svg viewBox="0 0 28 24" fill="currentColor" stroke="none" aria-hidden="true">
+            <rect class="bar" x="1" y="9" width="2" height="6" rx="1"/>
+            <rect class="bar" x="5" y="6" width="2" height="12" rx="1"/>
+            <rect class="bar" x="9" y="3.5" width="2" height="17" rx="1"/>
+            <rect class="bar" x="13" y="1" width="2" height="22" rx="1"/>
+            <rect class="bar" x="17" y="5" width="2" height="14" rx="1"/>
+            <rect class="bar" x="21" y="3" width="2" height="18" rx="1"/>
+            <rect class="bar" x="25" y="8.5" width="2" height="7" rx="1"/>
+            <path class="muteLine" d="M3 22 25 2"/>
+          </svg>
+        </button>
+        <button id="theme" type="button" aria-label="Светлая тема"><svg><use href="#sun"/></svg></button>
+        <div class="switchSpace">
+          <a class="reach" href="https://t.me/fil_lipp" target="_blank" rel="noopener noreferrer"><span data-en="Get in touch">Связаться</span><svg aria-hidden="true"><use href="#out"/></svg><svg class="planeIcon" aria-hidden="true"><use href="#send"/></svg></a>
+          <div class="workNote">
+            <span class="sr" data-en="Open to work">Открыт к работе</span>
+            <svg aria-hidden="true" viewBox="0 0 84 56">
+              <path pathLength="1" d="M3 52C24 53 53 43 66 26Q74 16 77 5M59 14Q68 10 77 4C78 10 78 17 81 24"/>
+            </svg>
+          </div>
+        </div>
+      </div>
+     </div>
+  </header>
+  <main id="journey">
+   <div id="gallery">
+    <div id="room" aria-hidden="true">
+      <div class="wall"></div>
+      <div class="floor"></div>
+      <div class="ceiling"></div>
+      <div class="light"></div>
+    </div>
+    <div id="sky" aria-hidden="true"><canvas id="field"></canvas></div>
+    <div class="caption">
+     <h2 id="currentTitle" tabindex="-1" inert></h2>
+    </div>
+    <section id="home" aria-labelledby="name">
+      <div id="portal">
+        <div class="slab">
+          <video id="montage" aria-hidden="true" muted playsinline loop preload="metadata"></video>
+          <button id="motionToggle" type="button" aria-label="Пауза"><svg><use href="#pause"/></svg></button>
+          <a class="watch" href="https://youtu.be/5P3BzcKfXl8" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true"><use href="#play"/></svg><span data-en="Showreel">Шоурил</span></a>
+        </div>
+      </div>
+      <div id="heroType">
+        <h1 id="name" tabindex="-1"><span data-en="Filipp">Филипп</span> <span data-en="Asanov">Асанов</span></h1>
+        <p data-en="CG Artist · Product animation and FX">CG Artist · Предметная анимация и FX</p>
+      </div>
+      <button id="descend" class="toWork" type="button"><span data-en="Explore work">К работам</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+    </section>
+    <div id="showcase" role="region" aria-label="Избранные проекты" aria-roledescription="Карусель" inert>
+      <div id="belt"></div>
+      <div id="dragHint" aria-hidden="true">
+        <svg><use href="#back"/></svg><span></span><svg><use href="#forward"/></svg>
+      </div>
+    </div>
+    <footer inert>
+      <div id="tags"></div>
+      <div class="deckBottom">
+        <div class="catalogActions">
+          <button type="button" id="browse" aria-haspopup="dialog" aria-controls="chooser"><span>Все работы</span></button>
+          <button id="clearCategory" aria-label="Сбросить фильтр" type="button" data-en="Clear filter" hidden>Сбросить</button>
+        </div>
+      <nav id="indices" aria-label="Выбор проекта">
+        <button type="button" id="prev" aria-label="Назад"><svg><use href="#back"/></svg></button>
+        <button id="counter" type="button" aria-haspopup="dialog" aria-controls="chooser"></button>
+        <div id="track"><div id="steps"></div><i id="line"></i></div>
+        <button type="button" id="next" aria-label="Вперёд"><svg><use href="#forward"/></svg></button>
+      </nav>
+        <button type="button" class="exploreBio" data-section="about"><span data-en="About me">Обо мне</span><svg aria-hidden="true"><use href="#forward"/></svg></button>
+      </div>
+    </footer>
+    <output id="announce" class="sr" aria-live="polite" aria-atomic="true"></output>
+   </div>
+  </main>
+  <div id="after"></div>
+  <main id="reader" hidden></main>
+  <dialog id="viewer" aria-label="Галерея">
+    <button id="viewerClose" type="button"><svg aria-hidden="true"><use href="#cross"/></svg></button>
+    <button id="viewerPrev" type="button"><svg aria-hidden="true"><use href="#back"/></svg></button>
+    <figure><img id="largeImage" alt=""><figcaption id="largeCaption" aria-live="polite"></figcaption></figure>
+    <button id="viewerNext" type="button"><svg aria-hidden="true"><use href="#forward"/></svg></button>
+  </dialog>
+  <dialog id="chooser" aria-labelledby="chooseTitle">
+    <div class="sheet">
+      <div class="sheet-top"><h2 id="chooseTitle">Все работы</h2><button type="button" id="close" aria-label="Закрыть"><svg><use href="#cross"/></svg></button></div>
+      <nav id="filters" aria-label="Фильтр работ"></nav>
+      <label class="find"><svg><use href="#search"/></svg><input type="search" id="query" placeholder="Поиск по проектам" autocomplete="off"></label>
+      <div id="tiles"></div>
+      <div id="empty" hidden>
+        <p data-en="No matches. Try a different search." role="status">Ничего не найдено. Попробуйте другой запрос.</p>
+        <button type="button" data-example="Houdini">Houdini</button>
+        <button type="button" data-example="Blender">Blender</button>
+        <button type="button" data-example="FX">FX</button>
+        <button type="button" data-en="Reset filters" id="resetSearch">Сбросить фильтры</button>
+      </div>
+    </div>
+  </dialog>
+</body>
+</html>
