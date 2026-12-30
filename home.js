@@ -233,13 +233,20 @@
     }
     if(immediate&&scene.p!==value)render(reduced.matches?Math.round(value):value);
   }
+  let braking=false;
+  function releaseBrake(){
+    if(!braking)return;
+    root.style.removeProperty('overflow-y');
+    braking=false;
+  }
   function resetGesture(){
+    releaseBrake();
     clearTimeout(releaseTimer);clearTimeout(scrollTimer);
     stop.reset();gate.reset();sectionTarget=null;fromTouch=false;heard=false;
   }
   function quietAfterInput(){
     clearTimeout(releaseTimer);
-    if(!touching)releaseTimer=setTimeout(()=>{stop.reset();fromTouch=false;heard=false},210);
+    if(!touching)releaseTimer=setTimeout(()=>{releaseBrake();stop.reset();fromTouch=false;heard=false},210);
   }
   function cancelFlight(){
     if(!auto)return;
@@ -247,6 +254,7 @@
     positionAt(scrollY);
   }
   function flyTo(end,focus=false){
+    releaseBrake();
     clearTimeout(scrollTimer);clearTimeout(releaseTimer);
     stop.reset();sectionTarget=null;fromTouch=false;
     focusNext=focus;
@@ -273,7 +281,7 @@
   function glide(end,focus=false){flyTo(end*distance,focus)}
   function verticalWheel(e){
     if(scene.reading||viewer.open||dialog.open||dragging||e.ctrlKey||e.metaKey||e.shiftKey||!e.deltaY||Math.abs(e.deltaX)>Math.abs(e.deltaY)*1.5)return;
-    sectionTarget=null;
+    releaseBrake();sectionTarget=null;
     verticalUntil=e.timeStamp+155;
     wheelSum=0;coasting=false;
     const dy=e.deltaY*(e.deltaMode===1?18:e.deltaMode===2?innerHeight:1);
@@ -312,7 +320,11 @@
   function land(){
     if(!heard&&Math.abs(origin-edge)>2){sound.sweep(Math.sign(edge-origin),.74,400);heard=true}
     clearTimeout(scrollTimer);auto=null;focusNext=false;
-    if(Math.abs(scrollY-edge)>.1)scrollTo(0,edge);
+    if(Math.abs(scrollY-edge)>1){
+      // Cancel residual momentum once instead of fighting it on every frame.
+      if(fromTouch&&!braking){root.style.overflowY='hidden';braking=true}
+      scrollTo({top:edge,behavior:'instant'});
+    }
     positionAt(edge);quietAfterInput();
   }
   function settle(){
@@ -337,7 +349,8 @@
     }
     if(sectionTarget!==null){
       if(Math.abs(y-sectionTarget)<1)resetGesture();
-    }else if(!nativeStops&&stop.crossed(y,edge)){
+    }else if((fromTouch||!nativeStops)&&stop.crossed(y,edge)){
+      // A long drag can pass a CSS snap point before inertia even starts.
       land();return;
     }else if(touching||fromTouch)quietAfterInput();
     if(!touching&&!fromTouch&&sectionTarget===null){
@@ -362,8 +375,11 @@
     origin=scrollY;
     if(e.touches.length!==1)return;
     fromTouch=true;
-    edge=Math.abs(origin-distance)<=1?bio:distance;
-    stop.begin(origin,edge);
+    const atWork=Math.abs(origin-distance)<=1;
+    // A second flick can arrive while the intro is still animating out.
+    const entering=atWork&&scene.p<1;
+    edge=atWork&&!entering?bio:distance;
+    stop.begin(entering?0:origin,edge);
   },{passive:true});
   for(const name of ['touchend','touchcancel'])window.addEventListener(name,e=>{
     if(!touching||e.touches.length)return;
