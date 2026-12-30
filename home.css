@@ -11,13 +11,22 @@ body{overscroll-behavior-y:none}
 #gallery,#belt .media,#belt .casePrompt{touch-action:pan-y pinch-zoom}
 @media (max-width:760px),(pointer:coarse){
   #gallery{height:100svh}
-  #journey{height:calc(100svh + clamp(290px,62svh,740px))}
+  #journey{position:relative;height:200svh}
+  /* The compositor stops the fling. Only the intro, gallery and bio get stops. */
+  @supports (scroll-snap-stop:always){
+    :root:not(.reading){scroll-snap-type:y proximity}
+  }
+  #journey::before,#journey::after{
+    content:"";position:absolute;top:0;left:0;width:1px;height:1px;pointer-events:none
+  }
+  #journey::after{top:100svh}
+  #journey::before,#journey::after,#about{scroll-snap-align:start;scroll-snap-stop:always}
+  #gallery :is(.watch,#motionToggle,.card.active .cue,.card.active .casePrompt){
+    -webkit-backdrop-filter:none;backdrop-filter:none
+  }
   #portal{will-change:transform}
   #belt .media{-webkit-touch-callout:none}
   [data-view=moving] .slab,[data-view=moving] .card .media{box-shadow:none}
-  [data-view=moving] :is(.watch,#motionToggle,.card.active .cue,.card.active .casePrompt){
-    -webkit-backdrop-filter:none;backdrop-filter:none
-  }
 }
 a{display:inline-flex;align-items:center;text-decoration:none;color:inherit;gap:.45em;transition:color .22s}
 a svg{width:1.1em;height:1.1em;transition:transform .28s}

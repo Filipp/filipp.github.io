@@ -45,6 +45,7 @@ const stride=()=>slotWidth*(viewportWidth>760 ? .59 : .8);
 const live = new Map();
 const selected = () => list[mod(target,list.length)];
 const movie = document.createElement('video');
+const mobilePreview=matchMedia('(max-width:760px), (pointer:coarse)');
 movie.muted=true;
 movie.loop=true;
 movie.playsInline=true;
@@ -66,6 +67,11 @@ function updateLabel(){
 }
 function playback(){
   const item=selected();
+  if(mobilePreview.matches&&(scene.p!==1||scene.past)){
+    movie.pause();
+    movie.classList.remove('on');
+    return;
+  }
   if(scene.reading||scene.past||scene.p<.43||viewer.open||!active?.isConnected||active.dataset.id!==item.id||!item.film||error||dialog.open||document.hidden||!requested||dragging?.active){
     movie.pause();
     return;
@@ -84,7 +90,14 @@ function playback(){
     updateLabel();
   });
 }
-movie.addEventListener('playing',()=>movie.classList.add('on'));
+movie.addEventListener('playing',()=>{
+  const id=playingID;
+  const reveal=()=>{
+    if(!movie.paused&&id===playingID&&selected().id===id)movie.classList.add('on');
+  };
+  if(mobilePreview.matches&&movie.requestVideoFrameCallback)movie.requestVideoFrameCallback(reveal);
+  else reveal();
+});
 movie.addEventListener('ended',()=>{
   const p=selected();
   if(p.id!==playingID||!p.previewFrom)return;
@@ -105,7 +118,11 @@ function makeCard(p,k){
   const img=card.querySelector('img');
   img.fetchPriority='low';
   img.decoding='async';
-  if(scene.p>0)img.src=p.cover;
+  if(scene.p>0||(mobilePreview.matches&&!saveData)){
+    img.src=p.cover;
+    // The gallery is hidden on entry. Decode its first covers before the swipe.
+    if(scene.p===0)img.decode?.().catch(()=>{});
+  }
   setLabel(card.querySelector('button'),t('Выбрать ','Select ')+p.title[lang]);
   belt.append(card);
   return card;
@@ -144,7 +161,8 @@ function paint(){
     card.querySelector('.shade').style.opacity=shade;
     card.style.opacity=String(clamp((radius+.92-distance)/.87,0,1)*smoothRange(0,.68,reveal));
     card.style.pointerEvents=distance>radius+.45?'none':'';
-    card.style.zIndex=String(1000-Math.round(distance*100));
+    // Relative order only changes when a card crosses a half-step.
+    card.style.zIndex=String(1000-(mobilePreview.matches?Math.floor(distance*2):Math.round(distance*100)));
     const isCurrent=k===target;
     if(card.classList.contains('active')!==isCurrent){
       card.classList.toggle('active',isCurrent);

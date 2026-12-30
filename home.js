@@ -51,7 +51,7 @@
   document.addEventListener('DOMContentLoaded',()=>{pageReady=true;media()},{once:true});
   function media(){
     if(!pageReady)return;
-    if(!scene.reading&&playIntro&&!failed&&scene.p<.70&&!document.hidden&&!viewer.open&&!dialog.open){
+    if(!scene.reading&&playIntro&&!failed&&(mobile.matches?scene.p===0:scene.p<.70)&&!document.hidden&&!viewer.open&&!dialog.open){
       if(!reel.hasAttribute('src'))reel.src=url(matchMedia('(max-width: 760px), (pointer: coarse)').matches?'media/intro-mobile.mp4':'media/intro.mp4');
       if(reel.paused)reel.play().catch(e=>{
         if(e.name!=='AbortError'){playIntro=false;playLabel()}
@@ -138,7 +138,8 @@
     names.lastElementChild.style.transform='translate3d('+split*53+'vw,'+split*14+'vh,0) rotate('+split*7+'deg)';
     names.nextElementSibling.style.opacity=fade;
     names.nextElementSibling.style.transform='translateY('+split*85+'px)';
-    if((p>=.43)!==(previous>=.43)||(p>=.70)!==(previous>=.70)||p===1||p===0)media();
+    if(p===1||p===0||(mobile.matches ? previous===0||previous===1 :
+      (p>=.43)!==(previous>=.43)||(p>=.70)!==(previous>=.70)))media();
     hint.classList.remove('visible');
     paint();
   }
@@ -151,7 +152,7 @@
     portal.style.setProperty('--ry',((x*7+Math.sin(time*.58)*2.1)*view-arc*12)+'deg');
     portal.style.setProperty('--rx',((-y*6+Math.sin(time*.7)*1.6)*view+arc*4)+'deg');
     portal.style.translate=(-x*8*view)+'px '+((-y*6+Math.sin(time*.91)*3)*view)+'px';
-    if(p<(mobile.matches ? .65 : .88)&&(dirty||now-drawn>=30||(!mobile.matches&&(brush.active||p!==logical)))){
+    if((mobile.matches ? p===0 : p<.88)&&(dirty||now-drawn>=30||(!mobile.matches&&(brush.active||p!==logical)))){
       const frame=brush.step(now,innerWidth,innerHeight);
       field.draw(time,p,x,y,root.dataset.theme==='dark',frame);
       if(frame)brush.advance();
@@ -178,7 +179,7 @@
     if(dirty||next!==scene.p)render(next);
     if(next<1)effects(now);
     dirty=false;
-    if(auto||(!reduced.matches&&next!==logical)||(next<1&&!reduced.matches&&(playIntro||brush.active)&&!viewer.open))start();
+    if(auto||(!reduced.matches&&next!==logical)||((mobile.matches?next===0:next<1)&&!reduced.matches&&(playIntro||brush.active)&&!viewer.open))start();
   }
   function start(){
     if(!scene.reading&&!raf&&!document.hidden)raf=requestAnimationFrame(loop);
@@ -204,8 +205,12 @@
     const gap=Math.max(1,bio-distance);
     const v=clamp((y-distance)/gap,0,1);
     if(lastExit===v)return;
+    const resetStyles=lastExit===-1;
     lastExit=v;
-    if(v===0||reduced.matches){
+    // On touch screens let the sticky stage leave with the document. A
+    // JS counter-translation runs behind asynchronous compositor scrolling.
+    if(mobile.matches&&!resetStyles)return;
+    if(v===0||reduced.matches||mobile.matches){
       stage.style.removeProperty('transform');
       stage.style.removeProperty('opacity');
       stage.style.removeProperty('--deck-ui');
@@ -256,6 +261,11 @@
     if(startY<distance&&end>=distance)for(const card of live.values()){
       const cover=card.querySelector('img');
       if(!cover.hasAttribute('src'))cover.src=entries.find(p=>p.id===card.dataset.id).cover;
+    }
+    if(nativeStops){
+      auto=null;sectionTarget=end;
+      scrollTo({top:end,behavior:'smooth'});
+      return;
     }
     auto={start:startY,end,time:performance.now(),duration};
     start();
@@ -327,7 +337,7 @@
     }
     if(sectionTarget!==null){
       if(Math.abs(y-sectionTarget)<1)resetGesture();
-    }else if(stop.crossed(y,edge)){
+    }else if(!nativeStops&&stop.crossed(y,edge)){
       land();return;
     }else if(touching||fromTouch)quietAfterInput();
     if(!touching&&!fromTouch&&sectionTarget===null){
@@ -336,13 +346,19 @@
       else if(lastExit===1)origin=bio;
     }
     positionAt(y);
-    if(sectionTarget===null)settle();
+    if(sectionTarget===null&&!useScrollEnd())settle();
   }
+  // Wait for the browser's snap to end before resolving a partial drag.
+  function useScrollEnd(){return nativeStops&&'onscrollend' in document}
+  document.addEventListener('scrollend',()=>{
+    if(useScrollEnd()&&!scene.reading&&!touching)settle();
+  },{passive:true});
   window.addEventListener('scroll',scrollEvent,{passive:true});
   window.addEventListener('wheel',verticalWheel,{passive:false,capture:true});
   window.addEventListener('touchstart',e=>{
     if(scene.reading||dialog.open||viewer.open)return;
-    touching=true;resetGesture();cancelFlight();geometry();
+    touching=true;resetGesture();cancelFlight();
+    if(!nativeStops||!bio)geometry();
     origin=scrollY;
     if(e.touches.length!==1)return;
     fromTouch=true;
@@ -351,7 +367,8 @@
   },{passive:true});
   for(const name of ['touchend','touchcancel'])window.addEventListener(name,e=>{
     if(!touching||e.touches.length)return;
-    touching=false;quietAfterInput();settle();
+    touching=false;quietAfterInput();
+    if(!useScrollEnd())settle();
   },{passive:true});
   window.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')resetGesture()},{passive:true});
   window.addEventListener('keydown',e=>{
@@ -410,10 +427,12 @@
       e.preventDefault();e.stopImmediatePropagation();if(auto?.end!==0)glide(0,true);
     }
   },true);
+  let nativeStops=false;
   function measure(){
     const dimensions=[stage.clientWidth,stage.clientHeight,devicePixelRatio].join('/');
     if(mobile.matches&&dimensions===lastGeometry)return;
     lastGeometry=dimensions;
+    nativeStops=mobile.matches&&CSS.supports('scroll-snap-stop:always')&&getComputedStyle($('journey'),'::after').scrollSnapStop==='always';
     if(!touching)resetGesture();
     const oldDistance=distance;
     const atBio=lastExit===1&&Math.abs(scrollY-bio)<2;
